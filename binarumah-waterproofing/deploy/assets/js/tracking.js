@@ -1,9 +1,13 @@
 /* ============================================================
-   BINARUMAH.SITE — WhatsApp click tracking (GTM-only)
-   - Memantau semua pautan WhatsApp dan butang #waBtn.
-   - Push `whatsapp_click` ke dataLayer tanpa menyekat navigasi.
-   - Tiada gtag/GA4/Google Ads hardcoded di sini; GTM-559HHV25
-     yang menghantar tag berdasarkan event ini.
+   BINARUMAH.SITE — GA4 intent-event tracking (GTM-only)
+   - GA4 G-RYK3F6GNT0 dipasang melalui GTM-559HHV25; tiada gtag.js
+     langsung di sini supaya tiada pemasangan/kira berganda.
+   - whatsapp_click: klik pautan WhatsApp (wa.me/api.whatsapp.com).
+     Ini event niat sahaja — BUKAN lead disahkan dan tidak boleh
+     ditandakan sebagai key event GA4 yang mewakili lead.
+   - phone_click: klik pautan tel:.
+   - Klik sahaja tidak pernah menghantar generate_lead. Lead hanya
+     disahkan melalui proses backend/CRM yang disahkan.
    ============================================================ */
 (function () {
   "use strict";
@@ -75,6 +79,36 @@
     return text ? text.slice(0, 80) : "whatsapp";
   }
 
+  function pageLocation() {
+    return (window.location.href || "").split("#")[0];
+  }
+
+  var SERVICE_TYPES = ["house_construction", "renovation", "waterproofing", "general_enquiry"];
+
+  // service_type GA4: atribut eksplisit diutamakan, kemudian konteks
+  // pautan (teks butang + mesej WhatsApp), kemudian halaman semasa.
+  function serviceType(el, href) {
+    var explicit = el.getAttribute("data-service-type");
+    if (explicit && SERVICE_TYPES.indexOf(explicit.trim().toLowerCase()) !== -1) {
+      return explicit.trim().toLowerCase();
+    }
+
+    var haystack = (
+      trimText(el.textContent) + " " +
+      leadSource(el) + " " +
+      (href || "")
+    ).toLowerCase();
+    try { haystack = decodeURIComponent(haystack); } catch (e) { /* kekalkan teks asal */ }
+
+    if (/waterproof|bocor/.test(haystack)) return "waterproofing";
+    if (/ubah suai|renovas/.test(haystack)) return "renovation";
+    if (/bina rumah|kelayakan tanah|tanah sendiri|sebut harga bina/.test(haystack)) {
+      return "house_construction";
+    }
+    if (currentPagePath() === "/waterproofing") return "waterproofing";
+    return "general_enquiry";
+  }
+
   document.addEventListener(
     "click",
     function (event) {
@@ -84,15 +118,41 @@
       var link = el.closest("a[href]");
       var href = link ? (link.getAttribute("href") || "").trim() : "";
       var text = trimText(el.textContent);
+      var cta = leadSource(el);
 
       window.dataLayer.push({
         event: "whatsapp_click",
-        lead_source: leadSource(el),
-        section_id: sectionId(el),
+        // Parameter standard GA4
+        page_location: pageLocation(),
         page_path: currentPagePath(),
-        link_text: text ? text.slice(0, 80) : "",
-        // Buang query (?text=...) supaya parameter event kekal ringkas.
-        link_url: href ? href.split("?")[0] : ""
+        link_url: href ? href.split("?")[0] : "",
+        service_type: serviceType(el, href),
+        cta_location: cta,
+        // Parameter sedia ada (kekal untuk pemicu GTM semasa)
+        lead_source: cta,
+        section_id: sectionId(el),
+        link_text: text ? text.slice(0, 80) : ""
+      });
+    },
+    false
+  );
+
+  // phone_click: klik pautan tel: — event niat sahaja, navigasi kekal.
+  document.addEventListener(
+    "click",
+    function (event) {
+      if (!event.target || typeof event.target.closest !== "function") return;
+      var link = event.target.closest('a[href^="tel:"]');
+      if (!link) return;
+
+      var href = (link.getAttribute("href") || "").trim();
+      window.dataLayer.push({
+        event: "phone_click",
+        page_location: pageLocation(),
+        page_path: currentPagePath(),
+        link_url: href,
+        service_type: serviceType(link, href),
+        cta_location: leadSource(link)
       });
     },
     false

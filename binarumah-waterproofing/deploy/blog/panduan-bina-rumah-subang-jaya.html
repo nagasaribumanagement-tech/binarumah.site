@@ -125,11 +125,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <h2 id="sebab-pilih-binarumah-site-subang-jaya">Sebab Pilih binarumah.site di Subang Jaya</h2>
 <ul>
-<li><strong>Faham semakan MBSJ.</strong> Kami biasa dengan format pelan susun atur, garis bangunan, site coverage dan keperluan tempat letak kereta MBSJ, jadi peluang kelulusan kali pertama lebih tinggi.</li>
+<li><strong>Faham semakan MBSJ.</strong> Kami biasa dengan format pelan susun atur, garis bangunan, site coverage dan keperluan tempat letak kereta MBSJ, supaya dokumen yang dihantar menepati keperluan semakan majlis.</li>
 <li><strong>Reka bentuk ikut tapak.</strong> Setiap pelan disusun selepas lawatan tapak dan bacaan geran, bukan daripada katalog rumah siap.</li>
 <li><strong>Sebut harga bertulis.</strong> Setiap item disenaraikan dengan jenama dan spesifikasi, beserta kontingensi yang dinyatakan awal.</li>
 <li><strong>Urusan pinjaman.</strong> Dokumen untuk LPPSA, Bank Rakyat, Maybank atau Public Bank disediakan dalam format yang diminta juru nilai.</li>
-<li><strong>CCC dan jaminan.</strong> Selepas kerja siap, kami urus penyerahan CCC (Certificate of Completion and Compliance) dan jaminan struktur 10 tahun, tertakluk kepada terma kontrak.</li>
+<li><strong>CCC dan waranti.</strong> Selepas kerja siap, dokumen penyerahan dan CCC (Certificate of Completion and Compliance) diselaraskan mengikut proses majlis; waranti tertakluk kepada skop kerja dan terma bertulis dalam kontrak atau sebut harga.</li>
 </ul>
 
 <h2 id="kesimpulan-langkah-seterusnya">Kesimpulan &amp; Langkah Seterusnya</h2>
@@ -155,9 +155,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <p style="margin:0 0 1rem;color:#24506F;font-size:16px;line-height:1.7">Isi butiran ringkas. Borang ini membuka WhatsApp dengan mesej anda sudah terisi — tiada data dihantar ke pelayan.</p>
         <ul style="margin:0;padding-left:1.2rem;color:#24506F;font-size:15.5px;line-height:1.8">
           <li>Lawatan tapak &amp; sebut harga bertulis</li>
-          <li>Pelan 3D awal percuma selepas lawatan tapak</li>
+          <li>Pelan 3D awal mengikut skop selepas lawatan tapak</li>
           <li>Urusan kelulusan PBT &amp; LPPSA / bank</li>
-          <li>CCC (Certificate of Completion and Compliance) &amp; jaminan struktur 10 tahun</li>
+          <li>CCC (Certificate of Completion and Compliance) &amp; waranti tertakluk terma kontrak</li>
         </ul>
       </div>
       <form id="blogLeadForm" class="blog-form" novalidate style="background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:1.5rem;box-shadow:0 16px 40px rgba(11,31,51,.10)">
@@ -211,7 +211,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap" style="padding:2.5rem 1.25rem;display:flex;flex-wrap:wrap;gap:1.25rem;align-items:center;justify-content:space-between;max-width:860px">
     <div>
       <h2 style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;color:#0B1F33;font-size:1.35rem;margin:0">Tanah anda di Subang Jaya? Dapatkan anggaran bertulis dalam 48 jam.</h2>
-      <p style="margin:.4rem 0 0;font-size:15px;color:#24506F">Lawatan tapak dan pelan 3D awal adalah percuma.</p>
+      <p style="margin:.4rem 0 0;font-size:15px;color:#24506F">Lawatan tapak adalah percuma; pelan 3D awal disediakan mengikut skop projek.</p>
     </div>
     <a href="https://wa.me/601155919344?text=Hai%20Binarumah!%20Saya%20baca%20panduan%20Subang%20Jaya%20dan%20nak%20sebut%20harga." target="_blank" rel="noopener" data-lead-source="blog_footer_cta" style="background:#1EA453;color:#fff;font-weight:800;text-decoration:none;padding:.9rem 1.4rem;border-radius:14px;white-space:nowrap">WhatsApp +60 11-5591 9344</a>
   </div>
@@ -267,6 +267,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     event.preventDefault();
     if (form.getAttribute('data-submitting') === '1') return;
 
+    window.dataLayer = window.dataLayer || [];
+    var attempt = {
+      event: 'form_submit_attempt',
+      form_name: 'binarumah_quote_form',
+      form_location: 'blog_quote_form',
+      lead_source: 'blog_lead_form',
+      page_path: PAGE_PATH,
+      validation_status: 'invalid'
+    };
+
     var nama = document.getElementById('leadNama').value.trim();
     var tel = document.getElementById('leadTel').value.trim();
     var consent = document.getElementById('leadConsent');
@@ -274,13 +284,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     if (!nama || !tel) {
       msgEl.textContent = 'Sila isi nama dan nombor telefon supaya kami boleh menghubungi anda.';
+      window.dataLayer.push(attempt);
       return;
     }
     if (!consent || !consent.checked) {
       msgEl.textContent = 'Sila tandakan persetujuan Dasar Privasi dan Terma & Syarat sebelum menghantar.';
+      window.dataLayer.push(attempt);
       if (consent) consent.focus();
       return;
     }
+
+    attempt.validation_status = 'valid';
+    window.dataLayer.push(attempt);
 
     var daerah = document.getElementById('leadDaerah').value;
     var skop = document.getElementById('leadSkop').value;
@@ -296,25 +311,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       'Keterangan: ' + encodeURIComponent(mesej || '-') + '%0A%0A' +
       'Saya mohon lawatan tapak dan sebut harga bertulis.';
 
-    // Konversi dihantar di sini, sebelum redirect. Halaman /success tidak
-    // lagi push generate_lead supaya tiada double tracking.
     form.setAttribute('data-submitting', '1');
-    window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({
-      event: 'generate_lead',
+      event: 'whatsapp_handoff',
       form_name: 'binarumah_quote_form',
       form_location: 'blog_quote_form',
       lead_source: 'blog_lead_form',
       page_path: PAGE_PATH
     });
 
-    // Buang tanda lama (jika ada) supaya halaman /success versi cache
-    // tidak mencetuskan konversi kedua.
-    try {
-      window.sessionStorage.removeItem('binarumah_lead_pending');
-    } catch (err) {}
-
-    msgEl.textContent = 'Berjaya! Membuka WhatsApp dan mengalihkan anda ke halaman terima kasih…';
+    msgEl.textContent = 'Mesej WhatsApp telah disediakan. Tekan Send dalam WhatsApp untuk melengkapkan pertanyaan anda.';
     window.open('https://wa.me/601155919344?text=' + text, '_blank', 'noopener');
 
     window.setTimeout(function () {

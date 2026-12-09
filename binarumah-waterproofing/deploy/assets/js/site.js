@@ -187,9 +187,9 @@
         return;
       }
 
-      var kawasan = document.getElementById("wpKawasan");
-      var jenis = document.getElementById("wpJenis");
-      var mesej = document.getElementById("wpMesej");
+      var kawasan = document.getElementById("wpDaerah") || document.getElementById("wpKawasan");
+      var jenis = document.getElementById("wpJenisBocor") || document.getElementById("wpJenis");
+      var mesej = document.getElementById("wpKeterangan") || document.getElementById("wpMesej");
 
       var text =
         "Hai Binarumah! Saya nak sebut harga Sistem Waterproofing.%0A%0A" +
@@ -202,11 +202,12 @@
 
       if (msgEl) {
         msgEl.classList.remove("is-error");
-        msgEl.textContent = "Berjaya! Membuka WhatsApp dan mengalihkan anda ke halaman terima kasih…";
+        msgEl.textContent = "Mesej WhatsApp telah disediakan. Tekan Send dalam WhatsApp untuk melengkapkan pertanyaan anda.";
       }
 
-      // Konversi dihantar di sini, sebelum redirect. Halaman /success tidak
-      // lagi push generate_lead supaya tiada double tracking.
+      // whatsapp_click/form_submit_attempt/whatsapp_handoff bukan lead yang
+      // disahkan. Tiada generate_lead dihantar dari pelayar; lead hanya
+      // disahkan selepas mesej WhatsApp diterima (backend/CRM).
       wpLead.setAttribute("data-submitting", "1");
 
       var pagePath = window.location.pathname.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
@@ -214,7 +215,15 @@
 
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
-        event: "generate_lead",
+        event: "form_submit_attempt",
+        form_name: "binarumah_quote_form",
+        form_location: "waterproofing_quote_form",
+        lead_source: "wp_lead_form",
+        page_path: pagePath || "/",
+        validation_status: "valid"
+      });
+      window.dataLayer.push({
+        event: "whatsapp_handoff",
         form_name: "binarumah_quote_form",
         form_location: "waterproofing_quote_form",
         lead_source: "wp_lead_form",

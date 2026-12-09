@@ -1,3 +1,9 @@
 # Redirect kekal halaman privasi lama ke /privacy
 /privasi.html /privacy 301
 /privasi /privacy 301
+/privasi/ /privacy 301
+
+# Lencongan keselamatan untuk URL lama yang tidak lagi digunakan
+# (Jangan lencongkan laluan aktif: /, /waterproofing, /kos-bina-rumah-2027,
+#  /kalkulator-kos-rumah, /panduan, /jangan-bina-2027)
+/index.html / 301

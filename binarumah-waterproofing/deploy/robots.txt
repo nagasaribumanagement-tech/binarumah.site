@@ -1,6 +1,6 @@
 User-agent: *
 Allow: /
 
-# Laman binarumah.site — Nagasaribu Management, Batu Caves, Selangor
+# Laman binarumah.site — Nagasaribu Consultancy (JR0190942-A), Batu Caves, Selangor
 
 Sitemap: https://binarumah.site/sitemap.xml

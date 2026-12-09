@@ -19,9 +19,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Resolve Cloudflare credential
+        id: credential
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "name=CLOUDFLARE_API_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "token=$CLOUDFLARE_API_TOKEN" >> "$GITHUB_OUTPUT"
+          elif [ -n "$CF_API_TOKEN" ]; then
+            echo "name=CF_API_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "token=$CF_API_TOKEN" >> "$GITHUB_OUTPUT"
+          elif [ -n "$CLOUDFLARE_TOKEN" ]; then
+            echo "name=CLOUDFLARE_TOKEN" >> "$GITHUB_OUTPUT"
+            echo "token=$CLOUDFLARE_TOKEN" >> "$GITHUB_OUTPUT"
+          else
+            echo "Tiada secret token Cloudflare dijumpai." >&2
+            exit 1
+          fi
+
       - name: Deploy static assets to Cloudflare Worker
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          apiToken: ${{ steps.credential.outputs.token }}
           accountId: 3125856f917dc7d1d6407a79588cff42
           command: deploy --config wrangler.jsonc

@@ -1,6 +1,38 @@
-User-agent: *
+# BINARUMAH (binarumah.site) — Nagasaribu Consultancy (JR0190942-A), Batu Caves, Selangor
+# Crawler carian dibenarkan. Crawler latihan AI tidak dibenarkan secara lalai:
+# kebenaran carian dan latihan diasingkan mengikut bot (lihat GEO-AUDIT.md).
+
+# --- Crawler carian & AI search (dibenarkan) ---
+User-agent: Googlebot
 Allow: /
 
-# Laman binarumah.site — Nagasaribu Management, Batu Caves, Selangor
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+# --- Crawler latihan model AI (tidak dibenarkan secara lalai) ---
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+# --- Semua ejen lain ---
+User-agent: *
+Allow: /
 
 Sitemap: https://binarumah.site/sitemap.xml

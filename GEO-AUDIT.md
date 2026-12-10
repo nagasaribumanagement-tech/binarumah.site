@@ -159,7 +159,8 @@ Repo tidak mempunyai `package.json`, build step, linter atau suite ujian (laman 
 
 ### Deploy
 
-- Branch: `geo/audit-2026-12-10` → digabungkan ke `main`, kemudian deploy Worker melalui workflow manual `Deploy Worker` (`workflow_dispatch`, `.github/workflows/deploy-worker.yml` menggunakan `wrangler.jsonc` root → `binarumah-waterproofing/deploy/`).
+- Branch: `geo/audit-2026-12-10` (commit `3ef1582`) → digabungkan ke `main` (merge `0191be0`, sudah push). Deploy Worker dilakukan melalui workflow manual `Deploy Worker` (`workflow_dispatch`, `.github/workflows/deploy-worker.yml` menggunakan `wrangler.jsonc` root → `binarumah-waterproofing/deploy/`).
+- **Status dispatch (10 Dis 2026):** percubaan `gh workflow run "Deploy Worker"` gagal HTTP 403 (`Resource not accessible by integration`) — token codespace tiada skop `actions:write` untuk dispatch, dan tiada kredensial Cloudflare dalam persekitaran ini. **Pemilik perlu mencetuskan sendiri:** GitHub → Actions → *Deploy Worker* → Run workflow (branch `main`). Tiada perubahan kod diperlukan untuk deploy.
 - **Pra-syarat pemilik yang masih terbuka** tertakluk dalam §4 (CIDB legacy, templat waranti, pengesahan polisi pemeriksaan percuma) — tiada satu pun menghalang deploy kerana produksi semasa tidak mengandungi dakwaan berisiko tersebut; audit tidak menambah sebarang dakwaan baharu.
 - **Pengesahan pos-deploy (wajib selepas deploy):** `curl` ke `/robots.txt` (matrix baharu), `/llms.txt` (200), `/`, `/waterproofing`, `/kos-bina-rumah-2027`, `/kalkulator-kos-rumah` (200 + FAQ skema sepadan), `/success` (200 + `X-Robots-Tag: noindex`); serahkan semula sitemap di Google Search Console; semak dashboard Cloudflare untuk Bot Fight Mode (§1).
 

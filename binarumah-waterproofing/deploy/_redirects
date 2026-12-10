@@ -7,3 +7,11 @@
 # (Jangan lencongkan laluan aktif: /, /waterproofing, /kos-bina-rumah-2027,
 #  /kalkulator-kos-rumah, /panduan, /jangan-bina-2027)
 /index.html / 301
+
+# SEO FIX 01 (2026-12-10): URL lama kos rumah 20x30 tiada dalam Git history
+# (tiada fail/blobs "20x30" dalam mana-mana commit/branch/tag; tiada snapshot
+# Wayback) — kandungan asal tidak dapat dipulihkan. Lencongan kekal 301 ke
+# kalkulator kos sedia ada supaya isyarat Google tidak hilang sebagai 404.
+/blog/kos-bina-rumah-20x30.html /kalkulator-kos-rumah 301
+/blog/kos-bina-rumah-20x30 /kalkulator-kos-rumah 301
+/blog/kos-bina-rumah-20x30/ /kalkulator-kos-rumah 301

@@ -9,6 +9,12 @@ folder deploy adalah legacy dan **tidak** di-deploy.
 > `generate_lead` dicetuskan oleh borang pelayar sebelum redirect ke `/success`.
 > Kod semasa **tidak** melakukan perkara itu — lihat §2–§3. Jika mana-mana tag
 > GTM mengikut panduan lama, betulkannya mengikut dokumen ini.
+>
+> **Kemas kini 11 Disember 2026 (SEO/GEO Final, diluluskan pemilik):**
+> beacon Cloudflare manual kini pada semua 17 halaman; `tracking.js` dan
+> `site.js` yang tidak dirujuk telah dipadam; kadar harga disatukan dalam
+> `assets/js/price-rates.js`. Tiada perubahan pada container GTM, Measurement
+> ID atau kontrak event — lihat FINAL-SEO-GEO-REPORT-2026-12-11.md.
 
 ## 1. Seni bina
 
@@ -30,25 +36,27 @@ folder deploy adalah legacy dan **tidak** di-deploy.
 
 ### Fail JS tidak dirujuk (hygiene, bukan pemuatan berganda)
 
+> **Kemas kini 11 Disember 2026 (diluluskan pemilik):** kedua-dua fail di
+> bawah telah **dipadam** daripada `deploy/assets/js/` — tiada halaman yang
+> merujuknya (disahkan dengan carian kod keseluruhan folder deploy), jadi
+> tiada kesan fungsi. Kekalkannya dalam git history jika perlu dipulihkan.
+
 | Fail | Status |
 |---|---|
-| `assets/js/tracking.js` | Salinan **identik** (md5 sama) dengan `tracking-ga4.js`, tetapi **tidak dirujuk oleh mana-mana halaman**. Dibiarkan atas sebab keserasian halaman cache lama yang mungkin masih memuatkannya. Calon untuk dibuang selepas tamat cache — keputusan pemilik. |
-| `assets/js/site.js` | Mengandungi logik handler lama yang serupa, **tidak dirujuk oleh mana-mana halaman**. Calon untuk dibuang — keputusan pemilik. |
-
-Kedua-dua fail tidak dimuatkan oleh HTML semasa, jadi ia **tidak menyebabkan**
-kira berganda hari ini. Risikonya ialah kekeliruan penyelenggaraan sahaja.
+| `assets/js/tracking.js` | **Dipadam 11 Dis 2026.** Dahulu salinan identik `tracking-ga4.js` yang tidak dirujuk mana-mana halaman. |
+| `assets/js/site.js` | **Dipadam 11 Dis 2026.** Dahulu mengandungi logik handler lama yang tidak dirujuk mana-mana halaman. |
 
 ### Cloudflare Web Analytics beacon (bukan GA4)
 
-Snippet beacon `cloudflareinsights.com` wujud secara manual dalam sumber
-9 halaman (`/`, `/waterproofing`, 7 panduan blog) dan **tiada** pada 8 halaman
-lain (`/kos-bina-rumah-2027`, `/kalkulator-kos-rumah`, `/panduan`,
-`/jangan-bina-2027`, `/privacy`, `/terms`, `/success`, `404`). Semakan live
-menunjukkan kiraan yang sama (1 atau 0) — tiada suntikan automatik di edge,
-jadi tiada kira berganda padanya. Cadangan: pemilik pilih satu cara sahaja —
-hidupkan beacon automatik di dashboard Cloudflare dan buang snippet manual 9
-halaman itu, ATAU tambah snippet manual yang sama pada halaman kandungan
-yang masih tiada. Keputusan pemilik, lihat GEO-PHASE2-REPORT.md.
+> **Kemas kini 11 Disember 2026 (diluluskan pemilik):** pemilik memilih cara
+> **snippet manual**. Snippet beacon `cloudflareinsights.com` yang sama
+> (token sama) kini wujud **sekali pada semua 17 halaman** deploy — 8 halaman
+> yang dahulu tiada (`/kos-bina-rumah-2027`, `/kalkulator-kos-rumah`,
+> `/panduan`, `/jangan-bina-2027`, `/privacy`, `/terms`, `/success`, `404`)
+> telah ditambah snippet tersebut sebelum `</body>`. Jangan hidupkan beacon
+> automatik di dashboard Cloudflare selagi snippet manual ini ada, bagi
+> mengelakkan kira berganda. Beacon ini hanya analitik Cloudflare (bukan
+> GA4) dan tidak menghantar sebarang event `dataLayer`/lead.
 
 ## 2. Hasil audit kod (10 Disember 2026)
 
@@ -205,8 +213,9 @@ untuk “menampakkan” angka lead.
 - Jangan tambah container GTM kedua, dan jangan tambah Google tag yang sama
   dua kali dalam satu container.
 - Jangan edit fail legacy di root dan anggap ia produksi.
-- Jangan muatkan `tracking.js` dan `tracking-ga4.js` serentak pada halaman
-  yang sama.
+- Jangan muatkan dua fail tracking yang sama serentak pada halaman yang
+  sama, dan jangan hidupkan beacon automatik Cloudflare bersama snippet
+  manual sedia ada.
 
 ## 8. Fail berkaitan
 
@@ -216,5 +225,9 @@ untuk “menampakkan” angka lead.
 - `binarumah-waterproofing/deploy/waterproofing.html` — borang waterproofing.
 - `binarumah-waterproofing/deploy/blog/panduan-bina-rumah-{rawang,subang-jaya,kuala-lumpur}.html` — borang blog.
 - `binarumah-waterproofing/deploy/success.html` — tiada event lead.
-- `binarumah-waterproofing/deploy/assets/js/tracking.js` — salinan identik tidak dirujuk (lihat §1).
-- `binarumah-waterproofing/deploy/assets/js/site.js` — tidak dirujuk (lihat §1).
+- `binarumah-waterproofing/deploy/assets/js/price-rates.js` — single source
+  of truth kadar RM125–145 / RM150–180 / RM185–230 yang digunakan oleh
+  `kalkulator.js` dan kalkulator homepage (fallback nilai sama jika gagal
+  dimuat). Bukan fail tracking.
+- `tracking.js` dan `site.js` — dipadam 11 Dis 2026 (lihat §1); masih ada
+  dalam git history.

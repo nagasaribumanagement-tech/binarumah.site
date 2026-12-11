@@ -23,10 +23,21 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  // Single source of truth: window.BINARUMAH_PRICE_RATES (price-rates.js).
+  // Fallback nilai sama jika fail itu gagal dimuat / dalam ujian Node.
+  var _globalRates = (typeof globalThis !== 'undefined' && globalThis.BINARUMAH_PRICE_RATES) || null;
+  function _pkg(key, label, min, max) {
+    var g = _globalRates && _globalRates[key];
+    return {
+      label: (g && g.label) || label,
+      min: (g && isFinite(g.min)) ? g.min : min,
+      max: (g && isFinite(g.max)) ? g.max : max
+    };
+  }
   var PACKAGES = {
-    asas: { label: 'Asas', min: 125, max: 145 },
-    standard: { label: 'Standard', min: 150, max: 180 },
-    premium: { label: 'Premium', min: 185, max: 230 }
+    asas: _pkg('asas', 'Asas', 125, 145),
+    standard: _pkg('standard', 'Standard', 150, 180),
+    premium: _pkg('premium', 'Premium', 185, 230)
   };
 
   var LIMITS = {

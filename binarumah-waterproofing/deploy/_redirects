@@ -15,3 +15,38 @@
 /blog/kos-bina-rumah-20x30.html /kalkulator-kos-rumah 301
 /blog/kos-bina-rumah-20x30 /kalkulator-kos-rumah 301
 /blog/kos-bina-rumah-20x30/ /kalkulator-kos-rumah 301
+
+# SEO/GEO FINAL (2026-12-11, diluluskan pemilik): varian .html dan trailing
+# slash bagi URL kanonik kini 301 kekal (sebelum ini Workers Assets menjawab
+# 307 sementara). URL kanonik bersih adalah satu-satunya bentuk dalam
+# canonical, sitemap dan pautan dalaman.
+/waterproofing.html /waterproofing 301
+/waterproofing/ /waterproofing 301
+/kos-bina-rumah-2027.html /kos-bina-rumah-2027 301
+/kos-bina-rumah-2027/ /kos-bina-rumah-2027 301
+/kalkulator-kos-rumah.html /kalkulator-kos-rumah 301
+/kalkulator-kos-rumah/ /kalkulator-kos-rumah 301
+/panduan.html /panduan 301
+/panduan/ /panduan 301
+/jangan-bina-2027.html /jangan-bina-2027 301
+/jangan-bina-2027/ /jangan-bina-2027 301
+/blog/panduan-bina-rumah-klang.html /blog/panduan-bina-rumah-klang 301
+/blog/panduan-bina-rumah-klang/ /blog/panduan-bina-rumah-klang 301
+/blog/panduan-bina-rumah-shah-alam.html /blog/panduan-bina-rumah-shah-alam 301
+/blog/panduan-bina-rumah-shah-alam/ /blog/panduan-bina-rumah-shah-alam 301
+/blog/panduan-bina-rumah-bangi-kajang.html /blog/panduan-bina-rumah-bangi-kajang 301
+/blog/panduan-bina-rumah-bangi-kajang/ /blog/panduan-bina-rumah-bangi-kajang 301
+/blog/panduan-bina-rumah-sepang.html /blog/panduan-bina-rumah-sepang 301
+/blog/panduan-bina-rumah-sepang/ /blog/panduan-bina-rumah-sepang 301
+/blog/panduan-bina-rumah-subang-jaya.html /blog/panduan-bina-rumah-subang-jaya 301
+/blog/panduan-bina-rumah-subang-jaya/ /blog/panduan-bina-rumah-subang-jaya 301
+/blog/panduan-bina-rumah-rawang.html /blog/panduan-bina-rumah-rawang 301
+/blog/panduan-bina-rumah-rawang/ /blog/panduan-bina-rumah-rawang 301
+/blog/panduan-bina-rumah-kuala-lumpur.html /blog/panduan-bina-rumah-kuala-lumpur 301
+/blog/panduan-bina-rumah-kuala-lumpur/ /blog/panduan-bina-rumah-kuala-lumpur 301
+/privacy.html /privacy 301
+/privacy/ /privacy 301
+/terms.html /terms 301
+/terms/ /terms 301
+/success.html /success 301
+/success/ /success 301

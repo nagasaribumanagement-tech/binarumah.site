@@ -1753,6 +1753,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </div>
 
+<script src="assets/js/price-rates.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1811,10 +1812,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   // Kadar promosi rasmi (RM/kaki persegi) ikut tahap spesifikasi.
   // Julat ini sama dengan jadual harga di halaman utama dan sengaja tidak
   // didarab dengan faktor tersembunyi supaya paparan kekal telus.
+  // Single source of truth: BINARUMAH_PRICE_RATES (price-rates.js, dimuat
+  // sebelum skrip ini). Fallback nilai sama jika fail itu gagal dimuat.
+  var _pr = window.BINARUMAH_PRICE_RATES || {};
   var RATES = {
-    asas:      [125, 145],
-    standard:  [150, 180],
-    premium:   [185, 230]
+    asas:      [(_pr.asas && _pr.asas.min) || 125,     (_pr.asas && _pr.asas.max) || 145],
+    standard:  [(_pr.standard && _pr.standard.min) || 150, (_pr.standard && _pr.standard.max) || 180],
+    premium:   [(_pr.premium && _pr.premium.min) || 185,   (_pr.premium && _pr.premium.max) || 230]
   };
   var TIER_LABEL = {
     asas: 'Asas',

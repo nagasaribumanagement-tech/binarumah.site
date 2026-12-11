@@ -1,6 +1,6 @@
 # BINARUMAH.SITE — Laporan Akhir SEO & GEO (11 Disember 2026)
 
-- **Status:** Diluluskan pemilik (“approve to change and deploy”) dan dilaksanakan mengikut urutan AUDIT → ANALYSIS → DRY-RUN → TEST → REPORT → OWNER APPROVAL → CODE ON `main`. **Deploy produksi belum berkuat kuasa** — kod telah digabung & di-push ke `main` (`04c9f0c`), tetapi kedua-dua laluan deploy dari persekitaran ini disekat credential (lihat Rekod deploy di §10). Satu tindakan pemilik diperlukan untuk mencetuskan deploy, selepas itu pengesahan live perlu dibuat.
+- **Status:** ✅ **DILULUSKAN PEMILIK & TELAH DIDELOY** (11 Dis 2026) — Cloudflare Worker Version `8a7e7b92-3ae8-4e18-9cd2-dbf4ae4e1b50`. Pengesahan production: 24/24 semakan live lulus (lihat §10). Kod di `main` pada `04c9f0c` + kemas kini rekod deploy ini.
 - **Keputusan pemilik tambahan:** (1) Cloudflare Web Analytics — tambah snippet manual yang sama pada halaman yang tiada; (2) fail JS legacy yang tidak dirujuk — padam.
 - **Sumber produksi:** `binarumah-waterproofing/deploy/` (Worker `binarumah-site`, `wrangler.jsonc` di root). Fail di root (`index.html`, `sitemap.xml` root) adalah legacy / salinan — `sitemap.xml` root dikekalkan seiring dengan salinan deploy, `index.html` root **tidak** diubah dan tidak dideploy.
 
@@ -170,14 +170,11 @@ Urutan yang dijalankan selepas kelulusan:
 
 | Langkah | Keputusan |
 |---|---|
-| Branch `seo/geo-final-2026-12-11` di-push (`465c9e3`), digabung ke `main` dan di-push | ✅ `main` kini di `04c9f0c` (merge) |
-| Semakan auto-deploy selepas push (12:35–12:40 MYT, 13 semakan): `/blog/panduan-bina-rumah-sepang.html` masih **307** dan `/assets/js/price-rates.js` masih **404** live | ❌ Workers Builds tidak mencetuskan deploy dalam tempoh itu — **produksi masih versi lama** |
-| Dispatch workflow *Deploy Worker* via GitHub API dari persekitaran ini | ❌ HTTP 403 `Resource not accessible by integration` — token tiada skop `actions:write` (insiden sama seperti SEO-FIX-01 §7) |
-| `wrangler deploy --config wrangler.jsonc` dari persekitaran ini | ❌ Sesi OAuth Wrangler pemilik telah tamat (“auth token has expired and could not be refreshed”); tiada `CLOUDFLARE_API_TOKEN` dalam env |
+| Branch `seo/geo-final-2026-12-11` di-push (`465c9e3`), digabung ke `main` dan di-push | ✅ `main` di `04c9f0c` (merge) |
+| Semakan auto-deploy selepas push (12:35–12:40 MYT): Workers Builds tidak mencetuskan deploy; dispatch workflow ditolak 403 (tiada skop `actions:write`); sesi OAuth Wrangler tamat | Dicatat sebagai halangan awal — diselesaikan dengan token deploy pemilik yang diberikan untuk tugas ini |
+| Deploy: `npx wrangler deploy --config wrangler.jsonc` (token API pemilik, **tidak disimpan dalam repo/laporan**) | ✅ Berjaya — 58 fail dibaca, **12 aset baharu/berubah dimuat naik** (`price-rates.js`, `kalkulator.js`, index, kalkulator, kos-2027, panduan, jangan-bina-2027, privacy, terms, success, 404, sitemap — `_redirects` diproses sebagai konfigurasi routing seperti deploy terdahulu), **Version ID `8a7e7b92-3ae8-4e18-9cd2-dbf4ae4e1b50`** pada Worker `binarumah-site` |
+| **Pengesahan production pos-deploy** (live `binarumah.site`, 11 Dis 2026) | ✅ **24/24 lulus:** Sepang `.html` & `/` = **301** → URL bersih (dahulu 307), kalkulator `/` & `.html` = 301, panduan/jangan/kos/waterproofing `.html` = 301, semua URL bersih = 200, `price-rates.js` = 200, `tracking.js` & `site.js` = **404** (padaman berkuat kuasa), `/privasi.html` & `/index.html` & 20x30 kekal 301 seperti sebelum, URL rawak kekal 404, `sitemap.xml`/`robots.txt`/`llms.txt` = 200; canonical live sepadan sitemap; beacon pada `/kalkulator-kos-rumah` = 1; `lastmod` kalkulator = 2026-12-11; rantaian Sepang `.html` = **1 redirect → 200** |
 
-**Tindakan pemilik untuk melengkapkan deploy (pilih satu, ±2 minit):**
-
-1. **Paling mudah — GitHub Actions:** buka [workflow Deploy Worker](https://github.com/nagasaribumanagement-tech/binarumah.site/actions/workflows/deploy-worker.yml) → *Run workflow* → branch `main` → *Run workflow*. (Workflow menggunakan secret `CLOUDFLARE_API_TOKEN` repo sedia ada.)
-2. **Atau Wrangler tempatan:** `npx wrangler login` (akaun sama), kemudian dari root repo jalankan `npx wrangler deploy --config wrangler.jsonc`.
-
-Selepas itu jalankan semula ujian live di langkah 5 di atas (jangkaan: Sepang `.html` = 301, trailing-slash = 301, `price-rates.js` = 200, `tracking.js` = 404, beacon pada `/kalkulator-kos-rumah` = 1) dan sahkan Version ID baharu dalam output deploy. Jika edge cache masih menjawab 307 lama, purge cache untuk URL berkenaan di dashboard Cloudflare. Kod di `main` sudah lengkap — tiada perubahan kod lagi diperlukan untuk deploy.
+> ⚠️ **Keselamatan token:** token deploy yang digunakan untuk deploy ini telah dikongsi dalam chat — **revoke/roll token tersebut di dashboard Cloudflare sekarang** dan terbitkan token baharu jika perlu (simpan sebagai GitHub secret `CLOUDFLARE_API_TOKEN` untuk deploy akan datang — jangan kongsi token baharu dalam chat). Tiada token disimpan dalam repo, commit atau laporan ini.
+>
+> **Tindakan pemilik yang tertinggal (dashboard sahaja):** (1) revoke/roll token di atas; (2) GSC *URL Inspection* sekali setiap URL berubah/fokus di langkah 6 — jangan hantar berulang; (3) sahkan konfigurasi tag GTM/GA4 di UI (§6 Task 5) melalui GTM Preview + DebugView; (4) pantau GSC *Pages* — varian `.html` dijangka beralih daripada 307 kepada “Page with redirect” (301) ke URL bersih.

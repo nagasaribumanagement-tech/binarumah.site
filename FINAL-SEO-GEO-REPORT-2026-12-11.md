@@ -1,6 +1,6 @@
 # BINARUMAH.SITE — Laporan Akhir SEO & GEO (11 Disember 2026)
 
-- **Status:** Diluluskan pemilik (“approve to change and deploy”) dan dilaksanakan mengikut urutan AUDIT → ANALYSIS → DRY-RUN → TEST → REPORT → OWNER APPROVAL → DEPLOY.
+- **Status:** Diluluskan pemilik (“approve to change and deploy”) dan dilaksanakan mengikut urutan AUDIT → ANALYSIS → DRY-RUN → TEST → REPORT → OWNER APPROVAL → CODE ON `main`. **Deploy produksi belum berkuat kuasa** — kod telah digabung & di-push ke `main` (`04c9f0c`), tetapi kedua-dua laluan deploy dari persekitaran ini disekat credential (lihat Rekod deploy di §10). Satu tindakan pemilik diperlukan untuk mencetuskan deploy, selepas itu pengesahan live perlu dibuat.
 - **Keputusan pemilik tambahan:** (1) Cloudflare Web Analytics — tambah snippet manual yang sama pada halaman yang tiada; (2) fail JS legacy yang tidak dirujuk — padam.
 - **Sumber produksi:** `binarumah-waterproofing/deploy/` (Worker `binarumah-site`, `wrangler.jsonc` di root). Fail di root (`index.html`, `sitemap.xml` root) adalah legacy / salinan — `sitemap.xml` root dikekalkan seiring dengan salinan deploy, `index.html` root **tidak** diubah dan tidak dideploy.
 
@@ -168,4 +168,16 @@ Urutan yang dijalankan selepas kelulusan:
 
 ### Rekod deploy sebenar
 
-*(Akan dikemas kini dengan Version ID dan keputusan ujian live selepas push/deploy — jangan anggap berjaya sebelum ujian live di atas disahkan.)*
+| Langkah | Keputusan |
+|---|---|
+| Branch `seo/geo-final-2026-12-11` di-push (`465c9e3`), digabung ke `main` dan di-push | ✅ `main` kini di `04c9f0c` (merge) |
+| Semakan auto-deploy selepas push (12:35–12:40 MYT, 13 semakan): `/blog/panduan-bina-rumah-sepang.html` masih **307** dan `/assets/js/price-rates.js` masih **404** live | ❌ Workers Builds tidak mencetuskan deploy dalam tempoh itu — **produksi masih versi lama** |
+| Dispatch workflow *Deploy Worker* via GitHub API dari persekitaran ini | ❌ HTTP 403 `Resource not accessible by integration` — token tiada skop `actions:write` (insiden sama seperti SEO-FIX-01 §7) |
+| `wrangler deploy --config wrangler.jsonc` dari persekitaran ini | ❌ Sesi OAuth Wrangler pemilik telah tamat (“auth token has expired and could not be refreshed”); tiada `CLOUDFLARE_API_TOKEN` dalam env |
+
+**Tindakan pemilik untuk melengkapkan deploy (pilih satu, ±2 minit):**
+
+1. **Paling mudah — GitHub Actions:** buka [workflow Deploy Worker](https://github.com/nagasaribumanagement-tech/binarumah.site/actions/workflows/deploy-worker.yml) → *Run workflow* → branch `main` → *Run workflow*. (Workflow menggunakan secret `CLOUDFLARE_API_TOKEN` repo sedia ada.)
+2. **Atau Wrangler tempatan:** `npx wrangler login` (akaun sama), kemudian dari root repo jalankan `npx wrangler deploy --config wrangler.jsonc`.
+
+Selepas itu jalankan semula ujian live di langkah 5 di atas (jangkaan: Sepang `.html` = 301, trailing-slash = 301, `price-rates.js` = 200, `tracking.js` = 404, beacon pada `/kalkulator-kos-rumah` = 1) dan sahkan Version ID baharu dalam output deploy. Jika edge cache masih menjawab 307 lama, purge cache untuk URL berkenaan di dashboard Cloudflare. Kod di `main` sudah lengkap — tiada perubahan kod lagi diperlukan untuk deploy.

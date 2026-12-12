@@ -184,6 +184,27 @@
     var noteOut = document.getElementById('calcNote');
     var waLink = document.getElementById('calcWa');
     var formMsg = document.getElementById('calcMsg');
+    // calculator_started: dihantar sekali apabila pengguna mula
+    // mendapat kiraan sah daripada input mereka sendiri (bukan
+    // kiraan lalai semasa halaman dimuatkan).
+    // calculator_estimate (submit) tidak dihantar semula jika
+    // input tidak berubah sejak penghantaran terakhir.
+    var startedSent = false;
+    var lastEstimateSig = '';
+
+    function noteCalculatorStarted(result) {
+      if (startedSent || !result.valid) return;
+      startedSent = true;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        event: 'calculator_started',
+        page_path: '/kalkulator-kos-rumah',
+        package: result.package,
+        package_label: result.packageLabel,
+        floor_area_sqft: Math.round(result.area),
+        storey: result.storey
+      });
+    }
 
     function readInput() {
       return {
@@ -266,6 +287,10 @@
       event.preventDefault();
       var result = calculate(true);
       if (!result.valid) return;
+      noteCalculatorStarted(result);
+      var sig = [result.width, result.length, result.storey, result.package].join('|');
+      if (sig === lastEstimateSig) return;
+      lastEstimateSig = sig;
       window.dataLayer = window.dataLayer || [];
       window.dataLayer.push({
         event: 'calculator_estimate',
@@ -283,8 +308,8 @@
 
     [widthEl, lengthEl, storeyEl, packageEl].forEach(function (el) {
       if (!el) return;
-      el.addEventListener('input', function () { calculate(false); });
-      el.addEventListener('change', function () { calculate(false); });
+      el.addEventListener('input', function () { noteCalculatorStarted(calculate(false)); });
+      el.addEventListener('change', function () { noteCalculatorStarted(calculate(false)); });
     });
 
     calculate(false);

@@ -201,6 +201,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <input id="leadConsent" name="consent" type="checkbox" required style="margin-top:.2rem;width:16px;height:16px;flex-shrink:0">
             <span>Saya bersetuju dengan <a href="/privacy" target="_blank" rel="noopener" style="color:#1B3A57;font-weight:700">Dasar Privasi</a> dan <a href="/terms" target="_blank" rel="noopener" style="color:#1B3A57;font-weight:700">Terma &amp; Syarat</a>, dan bersetuju dihubungi oleh Nagasaribu Consultancy (JR0190942-A), anak syarikat di bawah nagasaribu.online, mengenai pertanyaan ini.</span>
           </label>
+          <div aria-hidden="true" style="position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden"><label>Website <input name="website_url" tabindex="-1" autocomplete="off"></label></div>
           <button type="submit" style="grid-column:1/-1;width:100%;border:0;border-radius:12px;background:#1EA453;color:#fff;font-weight:800;font-size:15px;padding:.95rem 1rem;cursor:pointer">Hantar via WhatsApp</button>
           <p id="leadMsg" role="status" aria-live="polite" style="grid-column:1/-1;margin:0;min-height:1.2rem;font-size:13.5px;font-weight:700;color:#B06B00"></p>
         </div>
@@ -258,6 +259,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <script src="../assets/js/tracking-ga4.js" defer></script>
+<script src="../assets/js/lead-validation.js"></script>
 <script>
 (function () {
   'use strict';
@@ -279,14 +281,41 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       validation_status: 'invalid'
     };
 
-    var nama = document.getElementById('leadNama').value.trim();
-    var tel = document.getElementById('leadTel').value.trim();
+    var namaEl = document.getElementById('leadNama');
+    var telEl = document.getElementById('leadTel');
+    var keluasanEl = document.getElementById('leadKeluasan');
+    var nama = namaEl.value.trim();
+    var tel = telEl.value.trim();
     var consent = document.getElementById('leadConsent');
     var msgEl = document.getElementById('leadMsg');
+    [namaEl, telEl, keluasanEl].forEach(function (f) { if (f) f.removeAttribute('aria-invalid'); });
 
-    if (!nama || !tel) {
-      msgEl.textContent = 'Sila isi nama dan nombor telefon supaya kami boleh menghubungi anda.';
+    var LV = window.BINARUMAH_LEAD_VALIDATION || null;
+    var fail = function (message, field) {
+      msgEl.textContent = message;
       window.dataLayer.push(attempt);
+      if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+    };
+
+    if (LV && LV.isHoneypotFilled(form)) {
+      fail('Sila semak semula butiran anda dan cuba lagi.', null);
+      return;
+    }
+    if (!nama || !tel) {
+      fail('Sila isi nama dan nombor telefon supaya kami boleh menghubungi anda.', !nama ? namaEl : telEl);
+      return;
+    }
+    if (LV && !LV.isValidName(nama)) {
+      fail('Sila masukkan nama penuh yang sah (sekurang-kurangnya 2 aksara).', namaEl);
+      return;
+    }
+    if (LV && !LV.isValidMYPhone(tel)) {
+      fail('Sila masukkan nombor telefon mudah alih Malaysia yang sah (contoh: 012-345 6789).', telEl);
+      return;
+    }
+    var keluasanVal = parseFloat(keluasanEl ? keluasanEl.value : '');
+    if (!isFinite(keluasanVal) || keluasanVal < 400 || keluasanVal > 12000) {
+      fail('Sila masukkan anggaran keluasan antara 400 hingga 12,000 kps.', keluasanEl);
       return;
     }
     if (!consent || !consent.checked) {
@@ -304,9 +333,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var keluasan = document.getElementById('leadKeluasan').value;
     var mesej = document.getElementById('leadMesej').value.trim();
 
+    var telOut = (LV && LV.isValidMYPhone(tel)) ? LV.normaliseMYPhone(tel) : tel;
     var text = 'Hai Binarumah! Saya nak sebut harga bina rumah di ' + encodeURIComponent(daerah) + '.%0A%0A' +
       'Nama: ' + encodeURIComponent(nama) + '%0A' +
-      'Telefon: ' + encodeURIComponent(tel) + '%0A' +
+      'Telefon: ' + encodeURIComponent(telOut) + '%0A' +
       'Daerah: ' + encodeURIComponent(daerah) + '%0A' +
       'Skop: ' + encodeURIComponent(skop) + '%0A' +
       'Keluasan: ' + encodeURIComponent(keluasan) + ' kps%0A' +

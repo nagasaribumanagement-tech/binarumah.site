@@ -15,6 +15,14 @@ folder deploy adalah legacy dan **tidak** di-deploy.
 > `site.js` yang tidak dirujuk telah dipadam; kadar harga disatukan dalam
 > `assets/js/price-rates.js`. Tiada perubahan pada container GTM, Measurement
 > ID atau kontrak event — lihat FINAL-SEO-GEO-REPORT-2026-12-11.md.
+>
+> **Kemas kini 12 Disember 2026 (AI-Ready Lead Phase 2, diluluskan pemilik):**
+> pengesahan telefon mudah alih Malaysia + medan honeypot `website_url`
+> pada semua borang lead (`assets/js/lead-validation.js`); nombor telefon
+> dinormalkan ke format +60 dalam mesej WhatsApp; event baharu
+> `calculator_started` (halaman kalkulator khusus, sekali per sesi) dan
+> dedupe `calculator_estimate` untuk input yang sama. Tiada perubahan
+> pada container GTM/Measurement ID; **tiada** `generate_lead` dari pelayar.
 
 ## 1. Seni bina
 
@@ -108,6 +116,15 @@ Dicetuskan oleh handler borang (homepage `#leadForm`, waterproofing
 mesej WhatsApp dan menghantar ke `/success`. Parameter: `form_name`,
 `form_location`, `lead_source`, `page_path`, `validation_status`.
 
+Pengesahan pelayar sejak 12 Dis 2026 (`assets/js/lead-validation.js`):
+nama sekurang-kurangnya 2 aksara mengandungi huruf; telefon mesti nombor
+mudah alih Malaysia yang sah (cth. `012-345 6789`, `011-5591 9344`,
+`+60...`) dan dinormalkan ke format +60 dalam mesej WhatsApp; homepage &
+blog juga menyemak keluasan 400–12,000 kps; medan honeypot tersembunyi
+`website_url` yang terisi menolak penyerahan. Kegagalan mana-mana semakan
+menghantar `validation_status: invalid` **sekali**, menetapkan
+`aria-invalid` + fokus pada medan berkenaan, dan tidak membuka WhatsApp.
+
 ### `whatsapp_handoff` — mesej WhatsApp disediakan
 
 Dicetuskan selepas `form_submit_attempt` yang sah, sebelum tab dibuka ke
@@ -120,6 +137,20 @@ pengguna masih perlu tekan Send dalam WhatsApp. Parameter sama seperti di atas
 Dicetuskan dalam `assets/js/kalkulator.js` (halaman kalkulator) dan handler
 inline kalkulator homepage, dengan pakej, keluasan, kadar dan
 `estimate_low` / `estimate_high`. Anggaran sahaja — bukan sebut harga.
+Sejak 12 Dis 2026, penghantaran semula dengan input yang sama tidak
+menghantar event ini semula (dedupe mengikut lebar×panjang×tingkat×pakej
+di kalkulator khusus; pakej×kps×tingkat×bilik×lokasi di homepage).
+
+### `calculator_started` — pengguna mula mengira (halaman kalkulator khusus)
+
+Dicetuskan dalam `assets/js/kalkulator.js` **sekali** apabila input
+pengguna sendiri menghasilkan kiraan sah pertama (atau pada submit sah
+pertama). Kiraan lalai semasa halaman dimuatkan tidak mencetuskan event
+ini. Parameter: `page_path`, `package`, `package_label`,
+`floor_area_sqft`, `storey`. Niat sahaja — bukan anggaran yang dihantar
+dan bukan lead. Tag GTM untuk event ini perlu ditambah dalam UI GTM
+(§4.2) jika ingin melaporkannya di GA4; ketiadaan tag tidak menjejaskan
+event lain.
 
 ### `generate_lead` — TIDAK dihantar dari pelayar
 
@@ -147,7 +178,8 @@ jangan tambahkan tag yang sama dua kali.
 
 Cipta tag **Google Analytics: GA4 Event** berasingan untuk setiap event niat
 yang ingin dilaporkan: `whatsapp_click`, `phone_click`,
-`form_submit_attempt`, `whatsapp_handoff`, `calculator_estimate`.
+`form_submit_attempt`, `whatsapp_handoff`, `calculator_estimate`,
+`calculator_started`.
 
 - Measurement ID: `G-RYK3F6GNT0`; Event name sepadan; trigger **Custom Event**
   dengan nama yang sama.
@@ -158,8 +190,8 @@ yang ingin dilaporkan: `whatsapp_click`, `phone_click`,
 ### 4.3 Conversion Ads hanya untuk lead sebenar
 
 - Jangan trigger conversion Google Ads daripada `whatsapp_click`,
-  `phone_click`, `form_submit_attempt`, `whatsapp_handoff` atau
-  `calculator_estimate`.
+  `phone_click`, `form_submit_attempt`, `whatsapp_handoff`,
+  `calculator_started` atau `calculator_estimate`.
 - Conversion lead sebenar direkodkan mengikut §5, bukan oleh klik pelayar.
 
 ## 5. Cara merekod lead yang benar-benar diterima (cadangan)
@@ -197,8 +229,13 @@ untuk “menampakkan” angka lead.
    `whatsapp_handoff` masing-masing muncul **sekali**; **tiada**
    `generate_lead`.
 6. Buka `/success` secara terus: tiada event lead; hanya event halaman biasa.
-7. Gunakan kalkulator: `calculator_estimate` muncul **sekali** setiap
-   pengiraan yang diserahkan.
+7. Gunakan kalkulator: `calculator_started` muncul **sekali** apabila
+   kiraan sah pertama daripada input anda dikira; `calculator_estimate`
+   muncul **sekali** untuk setiap set input unik yang diserahkan
+   (serahan semula tanpa perubahan input tidak menghantar semula).
+   Borang dengan format telefon tidak sah (cth. teks rawak atau landline
+   `03-...`): `form_submit_attempt` dengan `validation_status=invalid`
+   muncul sekali, medan ditanda `aria-invalid`, tiada `whatsapp_handoff`.
 8. Semak Tag Assistant: hanya **satu** Google tag `G-RYK3F6GNT0` dimuatkan
    setiap halaman.
 
@@ -229,5 +266,8 @@ untuk “menampakkan” angka lead.
   of truth kadar RM125–145 / RM150–180 / RM185–230 yang digunakan oleh
   `kalkulator.js` dan kalkulator homepage (fallback nilai sama jika gagal
   dimuat). Bukan fail tracking.
+- `binarumah-waterproofing/deploy/assets/js/lead-validation.js` — pengesahan
+  telefon mudah alih Malaysia, penormalan +60, nama & honeypot untuk semua
+  borang lead (sejak 12 Dis 2026). Bukan fail tracking.
 - `tracking.js` dan `site.js` — dipadam 11 Dis 2026 (lihat §1); masih ada
   dalam git history.

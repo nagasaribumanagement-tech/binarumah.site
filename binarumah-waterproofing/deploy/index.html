@@ -1634,6 +1634,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span>Saya bersetuju dengan <a href="/privacy" class="font-bold text-brand-800 underline" target="_blank" rel="noopener">Dasar Privasi</a> dan <a href="/terms" class="font-bold text-brand-800 underline" target="_blank" rel="noopener">Terma &amp; Syarat</a>, dan bersetuju dihubungi oleh Nagasaribu Consultancy (JR0190942-A), anak syarikat di bawah nagasaribu.online, mengenai pertanyaan ini.</span>
           </label>
         </div>
+        <div class="sm:col-span-2" aria-hidden="true" style="position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden">
+          <label>Website <input name="website_url" tabindex="-1" autocomplete="off"></label>
+        </div>
         <div class="sm:col-span-2 grid gap-2.5">
           <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-wa-600 hover:bg-wa-700 text-white font-extrabold px-5 py-4 rounded-xl transition">
             Kira &amp; Hantar Anggaran ke WhatsApp
@@ -1754,6 +1757,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 </div>
 
 <script src="assets/js/price-rates.js"></script>
+<script src="assets/js/lead-validation.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1832,6 +1836,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   };
 
   var state = { sqft: 1500, storey: '1', beds: 3, tier: 'asas' };
+  // Hanya selepas pengguna benar-benar mengubah kalkulator homepage,
+  // kiraan itu dibawa ke borang lead di bawah (keluasan2 + ringkasan
+  // mesej WhatsApp). Nilai lalai halaman tidak didakwa sebagai input pengguna.
+  var calcTouched = false;
+  var lastCalcEventSig = '';
 
   var el = {
     sqftNum: document.getElementById('sqft'),
@@ -1930,10 +1939,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var syncSqft = function (val, from) {
       var n = parseInt(val, 10);
       if (isNaN(n) || n < 0) return;
+      calcTouched = true;
       state.sqft = n;
       if (from !== 'range') el.sqftRange.value = String(Math.min(Math.max(n, 600), 6000));
       if (from !== 'num') el.sqftNum.value = String(n);
       el.sqftOut.textContent = n.toLocaleString('en-MY');
+      var keluasan2El = document.getElementById('keluasan2');
+      if (keluasan2El) keluasan2El.value = String(n);
       calc();
     };
     el.sqftRange.addEventListener('input', function (e) { syncSqft(e.target.value, 'range'); });
@@ -1947,6 +1959,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           o.className = 'storeyBtn rounded-xl border-2 font-bold py-3 text-[14px] transition ' +
             (on ? 'border-brand-900 bg-brand-900 text-white' : 'border-brand-100 bg-white text-brand-800');
         });
+        calcTouched = true;
         state.storey = b.dataset.storey;
         calc();
       });
@@ -1960,28 +1973,38 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           o.className = 'tierBtn rounded-xl border-2 font-bold py-3 px-2 text-[14px] transition ' +
             (on ? 'border-brand-900 bg-brand-900 text-white' : 'border-brand-100 bg-white text-brand-800');
         });
+        calcTouched = true;
         state.tier = b.dataset.tier;
         el.tierDesc.textContent = TIER_DESC[state.tier];
         calc();
       });
     });
 
-    el.beds.addEventListener('change', function (e) { state.beds = parseInt(e.target.value, 10); calc(); });
+    el.beds.addEventListener('change', function (e) { calcTouched = true; state.beds = parseInt(e.target.value, 10); calc(); });
+    // Nilai district tidak didarabkan ke atas harga (tiada multiplier tersembunyi);
+    // perubahan lokasi hanya menanda kalkulator telah digunakan + mengira semula paparan.
+    el.district.addEventListener('change', function () { calcTouched = true; calc(); });
     el.waBtn.addEventListener('click', function () {
       var r = calc();
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: 'calculator_estimate',
-        page_path: '/',
-        package: state.tier,
-        package_label: TIER_LABEL[state.tier],
-        floor_area_sqft: state.sqft,
-        rate_min_per_sqft: RATES[state.tier][0],
-        rate_max_per_sqft: RATES[state.tier][1],
-        storey: state.storey,
-        estimate_low: Math.round(r.low),
-        estimate_high: Math.round(r.high)
-      });
+      // Elak kira berganda: event yang sama dengan input yang sama
+      // hanya dihantar sekali (klik WhatsApp tetap berfungsi setiap kali).
+      var calcSig = [state.tier, state.sqft, state.storey, state.beds, el.district.value].join('|');
+      if (calcSig !== lastCalcEventSig) {
+        lastCalcEventSig = calcSig;
+        window.dataLayer.push({
+          event: 'calculator_estimate',
+          page_path: '/',
+          package: state.tier,
+          package_label: TIER_LABEL[state.tier],
+          floor_area_sqft: state.sqft,
+          rate_min_per_sqft: RATES[state.tier][0],
+          rate_max_per_sqft: RATES[state.tier][1],
+          storey: state.storey,
+          estimate_low: Math.round(r.low),
+          estimate_high: Math.round(r.high)
+        });
+      }
       var u = waLink();
       if (u) window.open(u, '_blank', 'noopener');
     });
@@ -2017,14 +2040,41 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         validation_status: 'invalid'
       };
 
-      var nama = document.getElementById('nama').value.trim();
-      var tel = document.getElementById('tel').value.trim();
+      var namaEl = document.getElementById('nama');
+      var telEl = document.getElementById('tel');
+      var keluasanEl = document.getElementById('keluasan2');
+      var nama = namaEl.value.trim();
+      var tel = telEl.value.trim();
       var consent = document.getElementById('consent');
       var msgEl = document.getElementById('leadMsg');
+      [namaEl, telEl, keluasanEl].forEach(function (f) { if (f) f.removeAttribute('aria-invalid'); });
 
-      if (!nama || !tel) {
-        msgEl.textContent = 'Sila isi nama dan nombor telefon supaya kami boleh menghubungi anda.';
+      var LV = window.BINARUMAH_LEAD_VALIDATION || null;
+      var fail = function (message, field) {
+        msgEl.textContent = message;
         window.dataLayer.push(attempt);
+        if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+      };
+
+      if (LV && LV.isHoneypotFilled(lead)) {
+        fail('Sila semak semula butiran anda dan cuba lagi.', null);
+        return;
+      }
+      if (!nama || !tel) {
+        fail('Sila isi nama dan nombor telefon supaya kami boleh menghubungi anda.', !nama ? namaEl : telEl);
+        return;
+      }
+      if (LV && !LV.isValidName(nama)) {
+        fail('Sila masukkan nama penuh yang sah (sekurang-kurangnya 2 aksara).', namaEl);
+        return;
+      }
+      if (LV && !LV.isValidMYPhone(tel)) {
+        fail('Sila masukkan nombor telefon mudah alih Malaysia yang sah (contoh: 012-345 6789).', telEl);
+        return;
+      }
+      var keluasanVal = parseFloat(keluasanEl ? keluasanEl.value : '');
+      if (!isFinite(keluasanVal) || keluasanVal < 400 || keluasanVal > 12000) {
+        fail('Sila masukkan anggaran keluasan antara 400 hingga 12,000 kps.', keluasanEl);
         return;
       }
       if (!consent || !consent.checked) {
@@ -2039,13 +2089,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
       var base = waBase();
       msgEl.textContent = 'Mesej WhatsApp telah disediakan. Tekan Send dalam WhatsApp untuk melengkapkan pertanyaan anda.';
+      var telOut = (LV && LV.isValidMYPhone(tel)) ? LV.normaliseMYPhone(tel) : tel;
+      var calcSummary = '';
+      if (calcTouched) {
+        var cr = calc();
+        var calcDistrict = el.district.options[el.district.selectedIndex].text.split('—')[0].trim();
+        calcSummary = '%0A%0AKiraan anggaran saya:%0A' +
+          '- Keluasan: ' + encodeURIComponent(state.sqft.toLocaleString('en-MY')) + ' kps (' + encodeURIComponent(state.storey) + ' tingkat)%0A' +
+          '- Bilik tidur: ' + encodeURIComponent(state.beds) + '%0A' +
+          '- Spesifikasi: ' + encodeURIComponent(TIER_LABEL[state.tier]) + ' (RM' + RATES[state.tier][0] + '–' + RATES[state.tier][1] + '/kps)%0A' +
+          '- Lokasi kalkulator: ' + encodeURIComponent(calcDistrict) + '%0A' +
+          '- Anggaran indikatif: ' + encodeURIComponent(fmtRM(cr.low) + ' – ' + fmtRM(cr.high));
+      }
       var t = 'Hai Binarumah! Saya nak sebut harga.%0A%0A' +
         'Nama: ' + encodeURIComponent(nama) + '%0A' +
-        'Telefon: ' + encodeURIComponent(tel) + '%0A' +
+        'Telefon: ' + encodeURIComponent(telOut) + '%0A' +
         'Daerah: ' + encodeURIComponent(document.getElementById('daerah').value) + '%0A' +
         'Skop: ' + encodeURIComponent(document.getElementById('skop').value) + '%0A' +
         'Keluasan: ' + encodeURIComponent(document.getElementById('keluasan2').value) + ' kps%0A' +
-        'Keperluan: ' + encodeURIComponent(document.getElementById('mesy').value || '-') + '%0A%0A' +
+        'Keperluan: ' + encodeURIComponent(document.getElementById('mesy').value || '-') + calcSummary + '%0A%0A' +
         'Saya mohon sebut harga percuma.';
 
       lead.setAttribute('data-submitting', '1');

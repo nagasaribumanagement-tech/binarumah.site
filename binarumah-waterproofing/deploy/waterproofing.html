@@ -844,6 +844,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span>Saya bersetuju dengan <a href="/privacy" class="font-bold text-brand-800 underline" target="_blank" rel="noopener">Dasar Privasi</a> dan <a href="/terms" class="font-bold text-brand-800 underline" target="_blank" rel="noopener">Terma &amp; Syarat</a>, dan bersetuju dihubungi oleh Nagasaribu Consultancy (JR0190942-A), anak syarikat di bawah nagasaribu.online, mengenai pertanyaan ini.</span>
           </label>
         </div>
+        <div class="sm:col-span-2" aria-hidden="true" style="position:absolute;left:-9999px;height:1px;width:1px;overflow:hidden">
+          <label>Website <input name="website_url" tabindex="-1" autocomplete="off"></label>
+        </div>
         <div class="sm:col-span-2 grid gap-2.5">
           <button type="submit" class="w-full inline-flex items-center justify-center gap-2 bg-wa-600 hover:bg-wa-700 text-white font-extrabold px-5 py-4 rounded-xl transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.2L2 22l4.9-1.3A10 10 0 1 0 12 2Z"/></svg>
@@ -962,6 +965,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 <script src="assets/js/tracking-ga4.js" defer></script>
 <script src="assets/js/nav-dropdown.js" defer></script>
+<script src="assets/js/lead-validation.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1040,14 +1044,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         validation_status: 'invalid'
       };
 
-      var nama = document.getElementById('wpNama').value.trim();
-      var tel = document.getElementById('wpTel').value.trim();
+      var namaEl = document.getElementById('wpNama');
+      var telEl = document.getElementById('wpTel');
+      var nama = namaEl.value.trim();
+      var tel = telEl.value.trim();
       var consent = document.getElementById('wpConsent');
       var msgEl = document.getElementById('wpLeadMsg');
+      [namaEl, telEl].forEach(function (f) { if (f) f.removeAttribute('aria-invalid'); });
 
-      if (!nama || !tel) {
-        msgEl.textContent = 'Sila isi nama dan nombor telefon supaya kami boleh menghubungi anda.';
+      var LV = window.BINARUMAH_LEAD_VALIDATION || null;
+      var fail = function (message, field) {
+        msgEl.textContent = message;
         window.dataLayer.push(attempt);
+        if (field) { field.setAttribute('aria-invalid', 'true'); field.focus(); }
+      };
+
+      if (LV && LV.isHoneypotFilled(lead)) {
+        fail('Sila semak semula butiran anda dan cuba lagi.', null);
+        return;
+      }
+      if (!nama || !tel) {
+        fail('Sila isi nama dan nombor telefon supaya kami boleh menghubungi anda.', !nama ? namaEl : telEl);
+        return;
+      }
+      if (LV && !LV.isValidName(nama)) {
+        fail('Sila masukkan nama penuh yang sah (sekurang-kurangnya 2 aksara).', namaEl);
+        return;
+      }
+      if (LV && !LV.isValidMYPhone(tel)) {
+        fail('Sila masukkan nombor telefon mudah alih Malaysia yang sah (contoh: 012-345 6789).', telEl);
         return;
       }
       if (!consent || !consent.checked) {
@@ -1065,9 +1090,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var jenisBocor = document.getElementById('wpJenisBocor').value;
       var keterangan = document.getElementById('wpKeterangan').value.trim();
 
+      var telOut = (LV && LV.isValidMYPhone(tel)) ? LV.normaliseMYPhone(tel) : tel;
       var text = 'Hai Binarumah! Saya nak tempah pemeriksaan tapak percuma untuk Sistem Waterproofing.%0A%0A' +
         'Nama: ' + encodeURIComponent(nama) + '%0A' +
-        'Telefon: ' + encodeURIComponent(tel) + '%0A' +
+        'Telefon: ' + encodeURIComponent(telOut) + '%0A' +
         'Daerah: ' + encodeURIComponent(daerah) + '%0A' +
         'Jenis kediaman: ' + encodeURIComponent(kediaman) + '%0A' +
         'Jenis kebocoran: ' + encodeURIComponent(jenisBocor) + '%0A' +
